@@ -1,24 +1,38 @@
 import Link from "next/link";
+import Icon from "@/lib/icons";
+import { auth } from "@/auth";
+import { logout } from "@/lib/actions";
+import ToggleSidebar from "./ToggleSidebar";
 
-const Icon = ({ d }) => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
-);
-
-export default function Header() {
+export default async function Header() {
+  const session = await auth();
+  const u = session?.user;
   return (
     <header className="header">
-      <Link href="/" className="logo">
-        <span className="logo-mark">SW</span>
-        <span>Science World <b>Play</b></span>
-      </Link>
-      <form action="/search" className="search" role="search">
-        <input name="q" placeholder="Search" aria-label="Search" />
-        <button aria-label="Search"><Icon d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5" /></button>
-      </form>
-      <div className="actions">
-        <button aria-label="Upload"><Icon d="M12 16V4M6 10l6-6 6 6M4 20h16" /></button>
-        <button aria-label="Notifications"><Icon d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0" /></button>
-        <div className="avatar">R</div>
+      <div className="hl">
+        <ToggleSidebar />
+        <Link href="/" className="logo">
+          <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="6" fill="var(--accent)" /><path d="M12 6l8 5-8 5z" fill="#fff" /></svg>
+          <span>Science World <b>Play</b></span>
+        </Link>
+      </div>
+      <div className="hc">
+        <form action="/search" className="search" role="search">
+          <input name="q" placeholder="Search" aria-label="Search" />
+          <button aria-label="Search"><Icon n="search" /></button>
+        </form>
+        <button className="ibtn grey" aria-label="Voice search"><Icon n="mic" /></button>
+      </div>
+      <div className="hr">
+        <Link href="/upload" className="pill grey create"><Icon n="plus" /><span>Create</span></Link>
+        {u ? (
+          <>
+            <Link href={`/channel/${u.handle}`} className="avatar" title={u.name}>{u.name?.[0]?.toUpperCase()}</Link>
+            <form action={logout}><button className="pill grey">Sign out</button></form>
+          </>
+        ) : (
+          <Link href="/login" className="pill dark">Sign in</Link>
+        )}
       </div>
     </header>
   );
