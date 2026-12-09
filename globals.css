@@ -122,3 +122,4 @@ a.chip{display:inline-block}
 .srow h3{font-size:18px;font-weight:500}.srow p{margin-top:6px;font-size:13px}
 .chrow{align-items:center;justify-content:center;padding:8px 0;gap:32px}
 @media (max-width:600px){.srow{flex-direction:column}.srow .thumb{width:100%}}
+.demo{background:var(--accent);color:#fff;text-align:center;font-size:13px;padding:6px 12px}

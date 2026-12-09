@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum VideoStatus {
+  PROCESSING
+  READY
+  FAILED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  handle       String   @unique
+  bio          String   @default("")
+  passwordHash String
+  createdAt    DateTime @default(now())
+  videos        Video[]
+  comments      Comment[]
+  reactions     Reaction[]
+  subscribers   Subscription[] @relation("channel")
+  subscriptions Subscription[] @relation("subscriber")
+}
+
+model Video {
+  id          String      @id @default(cuid())
+  title       String
+  description String      @default("")
+  category    String      @default("Physics")
+  guid       String      @unique
+  status      VideoStatus @default(PROCESSING)
+  duration    Int         @default(0)
+  views       Int         @default(0)
+  createdAt   DateTime    @default(now())
+  authorId    String
+  author      User        @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  comments    Comment[]
+  reactions   Reaction[]
+  @@index([status, createdAt])
+  @@index([authorId])
+  @@index([category])
+}
+
+model Reaction {
+  userId  String
+  videoId String
+  value   Int
+  user    User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  video   Video @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  @@id([userId, videoId])
+}
+
+model Subscription {
+  subscriberId String
+  channelId    String
+  createdAt    DateTime @default(now())
+  subscriber   User @relation("subscriber", fields: [subscriberId], references: [id], onDelete: Cascade)
+  channel      User @relation("channel", fields: [channelId], references: [id], onDelete: Cascade)
+  @@id([subscriberId, channelId])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  text      String
+  pinned    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  videoId   String
+  authorId  String
+  parentId  String?
+  video     Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parent    Comment? @relation("replies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   Comment[] @relation("replies")
+  @@index([videoId, createdAt])
+}
