@@ -2,8 +2,10 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
+import { DEMO } from "@/lib/demo";
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
+const nextAuth = NextAuth({
+  secret: process.env.AUTH_SECRET || (DEMO ? "demo-only-secret" : undefined),
   session: { strategy: "jwt" },
   pages: { signIn: "/login" },
   providers: [
@@ -23,3 +25,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     session({ session, token }) { session.user.id = token.id; session.user.handle = token.handle; return session; }
   }
 });
+
+export const { handlers, signIn, signOut } = nextAuth;
+
+// Demo mode me login system chalta hi nahi. Kabhi auth fail ho to page crash ki jagah "login nahi hai" maana jata hai.
+export const auth = async (...args) => {
+  if (DEMO) return null;
+  try { return await nextAuth.auth(...args); } catch { return null; }
+};
